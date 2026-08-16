@@ -1,0 +1,21 @@
+.venv
+.env
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+.ipynb_checkpoints/
+
+# Local data exports
+entries*.csv
+export.json
+usage_report*.csv
+
+# Secrets/keys
+my-key.json
+
+# OS/editor cruft
+.DS_Store
+export.json
+
+word_processing.ipynb

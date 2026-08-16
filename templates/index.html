@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<!-- Main UI for the app with auth, dictionary, practise, and progress views. -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>My Flask App</title>
+    <meta name="theme-color" content="#77357a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Language Learning">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+    <link rel="icon" href="{{ url_for('static', filename='icons/icon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="app">
+        <header class="app-header">
+            <div class="app-title">
+                <p class="app-greeting" id="userGreeting"></p>
+            </div>
+            <button class="link-button link-button--hidden" id="logoutButton">Log out</button>
+        </header>
+
+        <section id="authView" class="page page--active">
+            <div class="card">
+                <h2 class="card__title">Sign in</h2>
+                <label class="field">
+                    <span class="field__label">Username</span>
+                    <input type="text" id="loginUsername" autocomplete="username" placeholder="Enter username">
+                </label>
+                <label class="field">
+                    <span class="field__label">Password</span>
+                    <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter password">
+                </label>
+                <p class="form-status" id="loginStatus"></p>
+                <button class="btn btn--primary" id="loginButton">Log in</button>
+            </div>
+
+            <p class="auth-divider">or</p>
+
+            <div class="card">
+                <h2 class="card__title">Create account</h2>
+                <label class="field">
+                    <span class="field__label">Username</span>
+                    <input type="text" id="registerUsername" autocomplete="username" placeholder="Choose a username">
+                </label>
+                <label class="field">
+                    <span class="field__label">Password</span>
+                    <input type="password" id="registerPassword" autocomplete="new-password" placeholder="Choose a password">
+                </label>
+                <button class="btn btn--secondary" id="registerButton">Register</button>
+                <p class="form-status" id="registerStatus"></p>
+            </div>
+        </section>
+
+        <section id="goalsView" class="page">
+            <div class="card" id="goalsReviewPage">
+                <h2 class="card__title">Last week's results</h2>
+                <p class="card__subtitle" id="goalsReviewRange"></p>
+                <div class="goals__list" id="goalsReviewList"></div>
+                <button class="btn btn--primary" id="goalsAcknowledgeBtn">Continue</button>
+            </div>
+
+            <div class="card is-hidden" id="goalsSetupPage">
+                <h2 class="card__title">Set this week's goals</h2>
+                <p class="card__subtitle" id="goalsSetupRange"></p>
+                <div class="goals__list" id="goalsSetupList"></div>
+                <button class="btn btn--primary" id="goalsCommitBtn">Commit to this week</button>
+            </div>
+
+            <div class="card is-hidden" id="goalsActivePage">
+                <h2 class="card__title">Current goals</h2>
+                <p class="card__subtitle" id="goalsActiveRange">Resets every Monday</p>
+                <div class="goals__active-grid" id="goalsActiveList">
+                    <p class="practise__empty-message" id="goalsActiveEmpty">No goals committed this week.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="practiseView" class="page">
+            <!-- Sub-page 1: Collections list -->
+            <div class="card" id="practiseCollectionsPage">
+                <div class="practise__collections-header">
+                    <h2 class="card__title">Word collections</h2>
+                    <button class="practise__collections-add" id="practiseCollectionsAddBtn" type="button" aria-label="Create new collection">+</button>
+                </div>
+                <p class="card__subtitle">Select to practice</p>
+                <div class="practise__collections-list" id="practiseCollectionsList">
+                    <p class="practise__empty-message" id="practiseCollectionsHint">Save words to a collection to start practising.</p>
+                </div>
+            </div>
+
+            <!-- Sub-page 2: Collection detail -->
+            <div id="practiseCollectionDetailPage" class="practise__subpage is-hidden">
+                <div class="card practise__collection-hero">
+                    <div class="practise__collection-hero-top">
+                        <button class="practise__back" id="practiseCollectionBack" aria-label="Back">←</button>
+                    </div>
+                    <div class="practise__goal" id="practiseMasterySection">
+                        <div class="practise__goal-header">
+                            <span class="practise__goal-title" id="practiseMasteryLabel"></span>
+                        </div>
+                        <div class="practise__progress-track practise__goal-progress-track">
+                            <div class="practise__progress-fill" id="practiseMasteryFill"></div>
+                        </div>
+                    </div>
+                    <div class="practise__collection-practice-row">
+                        <button class="practise__practice-btn" id="practiseStartBtn">Start learning session</button>
+                    </div>
+                </div>
+                <section class="card">
+                    <div class="practise__collection-detail-header">
+                        <div class="practise__collection-detail-title-row">
+                            <h2 class="card__title" id="practiseCollectionDetailName"></h2>
+                            <button class="practise__collection-edit" id="practiseCollectionRenameBtn" type="button" aria-label="Rename collection">✎</button>
+                        </div>
+                        <button class="practise__collections-add" id="practiseAddWordsBtn" type="button" aria-label="Add new words">+</button>
+                    </div>
+                    <ul id="practiseCollectionEntries">
+                        <li>No words yet.</li>
+                    </ul>
+                    <button class="practise__delete-collection" id="practiseCollectionDeleteBtn" type="button">Delete collection</button>
+                </section>
+            </div>
+
+            <!-- Sub-page 3: Exercise -->
+            <div id="practiseExercisePage" class="practise__subpage is-hidden">
+                <div class="card">
+                    <div class="practise__exercise-header">
+                        <button class="practise__exit" id="practiseExerciseBack" aria-label="End session" title="End session">✕</button>
+                        <span class="practise__progress" id="practiseExerciseProgress"></span>
+                    </div>
+                    <div class="practise__progress-track">
+                        <div class="practise__progress-fill" id="practiseExerciseProgressFill"></div>
+                    </div>
+                    <div id="practiseExerciseBody">
+                        <p class="practise__exercise-direction" id="practiseExerciseDirection"></p>
+                        <p class="practise__exercise-prompt" id="practiseExercisePrompt"></p>
+
+                        <!-- Write / cloze input -->
+                        <div id="practiseTypeWrite" class="is-hidden">
+                            <div class="practise__input-row">
+                                <input type="text" id="practiseExerciseInput" autocomplete="off" autocorrect="off" spellcheck="false">
+                                <button class="btn btn--primary" id="practiseExerciseCheck">Check</button>
+                            </div>
+                            <div class="practise__hint-row">
+                                <button class="link-button" id="practiseExerciseHint">Hint</button>
+                                <button class="link-button is-hidden" id="practiseExerciseTranslateBtn">Get translation</button>
+                            </div>
+                            <p class="practise__hint practise__hint--hidden" id="practiseExerciseHintText"></p>
+                            <p class="practise__hint practise__hint--hidden" id="practiseExerciseTranslationText"></p>
+                        </div>
+
+                        <!-- Multiple choice options -->
+                        <div id="practiseTypeMc" class="is-hidden">
+                            <div class="practise__options" id="practiseMcOptions"></div>
+                        </div>
+
+                        <p class="practise__feedback" id="practiseExerciseFeedback"></p>
+
+                        <div class="modal__wordbar is-hidden" id="practiseExerciseWordBar">
+                            <p class="modal__wordbar-label">Tap to save an item:</p>
+                            <div class="modal__wordchips" id="practiseExerciseWordChips"></div>
+                        </div>
+
+                        <button class="btn btn--secondary is-hidden practise__next-btn" id="practiseExerciseNext">Next</button>
+                    </div>
+                    <div id="practiseExerciseDone" class="is-hidden">
+                        <p class="practise__done-text"></p>
+                        <button class="btn btn--primary" id="practiseExerciseAgain">Done</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="progressView" class="page">
+            <div class="card">
+                <h2 class="card__title">Achievements</h2>
+                <div class="achievements__stats-row">
+                    <button class="achievements__stat achievements__stat--clickable" id="achievementsMasteredStatBtn" type="button">
+                        <span class="achievements__stat-value" id="achievementsMasteredValue">0</span>
+                        <span class="achievements__stat-label">Words mastered</span>
+                    </button>
+                    <div class="achievements__stat">
+                        <span class="achievements__stat-value" id="achievementsWordsAddedValue">0</span>
+                        <span class="achievements__stat-label">Words added</span>
+                    </div>
+                    <div class="achievements__stat">
+                        <span class="achievements__stat-value" id="achievementsSessionsValue">0</span>
+                        <span class="achievements__stat-label">Sessions completed</span>
+                    </div>
+                </div>
+
+                <div class="achievements__chart-card">
+                    <div class="achievements__chart-header">
+                        <h3 class="achievements__chart-title">Words over time</h3>
+                        <div class="achievements__chart-legend" id="achievementsChartLegend"></div>
+                    </div>
+                    <div class="achievements__chart-wrap" id="achievementsChartWrap">
+                        <svg class="achievements__chart-svg" id="achievementsChartSvg" viewBox="0 0 600 240" preserveAspectRatio="none"></svg>
+                        <div class="achievements__chart-tooltip is-hidden" id="achievementsChartTooltip"></div>
+                    </div>
+                    <p class="achievements__chart-empty is-hidden" id="achievementsChartEmpty">Add and master words to see your progress here.</p>
+                </div>
+
+                <p class="card__subtitle">Achieved goals</p>
+                <div class="achievements__grid" id="achievementsGrid"></div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal modal--hidden" id="entryModal" role="dialog" aria-modal="true">
+        <div class="modal__dialog modal__dialog--scroll">
+            <div class="modal__entry">
+                <p class="modal__line modal__line--danish">
+                    <button class="icon-button modal__audio is-hidden" id="entryModalPronounceButton" aria-label="Play pronunciation">
+                        🔊
+                    </button>
+                    <span id="entryModalDanish"></span>
+                </p>
+                <p class="modal__line" id="entryModalEnglish"></p>
+            </div>
+            <div class="modal__example">
+                <div class="modal__example-actions">
+                    <button class="btn btn--secondary" id="entryModalExampleButton">Generate example</button>
+                </div>
+                <div class="modal__examples" id="entryModalExamples">
+                    <p class="modal__example-empty">No examples yet.</p>
+                </div>
+                <div class="modal__example-actions modal__example-actions--footer">
+                    <button class="btn btn--ghost is-hidden" id="entryModalExampleAddButton">Add another</button>
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button class="modal__close" id="entryModalClose">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal modal--hidden" id="masteredWordsModal" role="dialog" aria-modal="true">
+        <div class="modal__dialog modal__dialog--scroll">
+            <h3 class="modal__title">Mastered words</h3>
+            <ul class="word-list" id="masteredWordsList"></ul>
+            <div class="modal__footer">
+                <button class="modal__close" id="masteredWordsClose">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal modal--hidden" id="addWordModal" role="dialog" aria-modal="true">
+        <div class="modal__dialog modal__dialog--form">
+            <h3 class="modal__title">Add to dictionary</h3>
+            <div class="add-modal__form">
+                <label class="field">
+                    <span class="field__label">English</span>
+                    <input type="text" id="addWordEnglish" placeholder="Write a phrase in English">
+                </label>
+                <label class="field">
+                    <span class="field__label">Danish</span>
+                    <input type="text" id="addWordDanish" placeholder="Add your Danish translation">
+                </label>
+                <p class="form-status" id="addWordStatus"></p>
+                <button class="btn btn--secondary" id="addWordTranslate">Suggest translation</button>
+                <label class="field">
+                    <span class="field__label">Collection</span>
+                    <select class="capture__collection-select" id="addWordCollectionSelect"></select>
+                </label>
+                <input type="text" id="addWordNewCollectionName" class="capture__new-collection-input is-hidden" placeholder="Collection name">
+            </div>
+            <div class="modal__footer add-modal__actions">
+                <button class="modal__close" id="addWordCancel">Cancel</button>
+                <button class="btn btn--primary" id="addWordSave">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal modal--hidden" id="captureModal" role="dialog" aria-modal="true">
+        <div class="modal__dialog modal__dialog--form capture__dialog">
+            <button class="modal__close-x modal__close-x--corner" id="captureModalClose" type="button" aria-label="Close">✕</button>
+            <div class="capture-card capture-card--scroll" id="captureCard">
+                <div class="capture__group capture__group--danish">
+                    <label class="field field--embedded-label">
+                        <span class="field__embedded-label">Danish</span>
+                        <button class="icon-button capture__pronounce is-hidden" id="capturePronounceButton" type="button" aria-label="Play pronunciation">🔊</button>
+                        <textarea id="danishInput" placeholder=""></textarea>
+                        <p class="spellcheck-suggestion is-hidden" id="danishSpellcheckSuggestion"></p>
+                        <div class="capture__field-placeholder is-hidden" id="danishFieldPlaceholder"></div>
+                    </label>
+                    <p class="translation-suggestion translation-suggestion--hidden" id="translationResultDanish"></p>
+                </div>
+
+                <div class="capture__action-row">
+                    <button class="btn btn--secondary capture__translate-btn" id="translateButton">Translate to English</button>
+                    <button class="capture__toggle" id="toggleDirectionButton" type="button" aria-label="Swap translation direction">↕</button>
+                </div>
+
+                <div class="capture__group capture__group--english">
+                    <label class="field field--embedded-label">
+                        <span class="field__embedded-label">English</span>
+                        <textarea id="englishInput" placeholder="" disabled></textarea>
+                        <p class="spellcheck-suggestion is-hidden" id="englishSpellcheckSuggestion"></p>
+                        <div class="capture__field-placeholder" id="englishFieldPlaceholder"></div>
+                    </label>
+                    <p class="translation-suggestion translation-suggestion--hidden" id="translationResultEnglish"></p>
+                </div>
+
+                <div class="capture__examples is-hidden" id="captureExamples">
+                    <div class="modal__example-actions">
+                        <button class="link-button" id="captureExampleButton" type="button">Get example use</button>
+                    </div>
+                    <div class="modal__examples" id="captureExamplesList">
+                        <p class="modal__example-empty">No examples yet.</p>
+                    </div>
+                    <div class="modal__example-actions modal__example-actions--footer">
+                        <button class="btn btn--ghost is-hidden" id="captureExampleAddButton" type="button">Add another</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="capture__bottom-bar">
+                <div class="capture__collection-section">
+                    <label class="field">
+                        <span class="field__label">Collection</span>
+                        <select class="capture__collection-select" id="captureCollectionSelect"></select>
+                    </label>
+                    <input type="text" id="captureNewCollectionName" class="capture__new-collection-input is-hidden" placeholder="Collection name">
+                </div>
+
+                <p class="form-status" id="captureStatus"></p>
+                <button class="btn btn--primary capture__save-btn" id="saveButton">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="tab-bar tab-bar--hidden" id="tabBar">
+        <button class="tab tab--active" data-view="goals">
+            <span>Current Goals</span>
+        </button>
+        <button class="tab" data-view="practise">
+            <span>Practice</span>
+        </button>
+        <button class="tab" data-view="progress">
+            <span>Achievements</span>
+        </button>
+    </nav>
+
+    <script src="{{ url_for('static', filename='script.js', v='goals1') }}"></script>
+</body>
+</html>
